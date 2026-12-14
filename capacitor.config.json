@@ -1,0 +1,12 @@
+{
+  "appId": "com.waqarahmed.motorfuel",
+  "appName": "Motor Fuel",
+  "webDir": "www",
+  "backgroundColor": "#0b1424",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
