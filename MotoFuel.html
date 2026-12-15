@@ -1489,7 +1489,7 @@ const MF = {};
    --------------------------------------------------------------------- */
 MF.Config = {
   APP_NAME: "MotoFuel",
-  APP_VERSION: "1.9.2",
+  APP_VERSION: "1.9.3",
   APP_FIXED_NAME: "Motor Fuel",   // v1.8.3: the installed app's name; used for file names and the page title (independent of the editable in-app title),
   DB_NAME: "MotoFuelDB",
   DB_VERSION: 2,              // v2 adds the oilChanges store (existing refills and settings are kept)
@@ -1926,6 +1926,7 @@ MF.UI = (function () {
     $("cdMsg").textContent = opts.message || "";
     const ok = $("cdOk");
     ok.textContent = opts.okLabel || "OK";
+    $("cdCancel").textContent = opts.cancelLabel || "Cancel";
     ok.className = "btn " + (opts.danger ? "btn-danger" : "btn-primary");
     return new Promise(function (resolve) {
       function done(v) {
@@ -5469,6 +5470,41 @@ MF.Router = (function () {
 })();
 
 /* ---------------------------------------------------------------------
+   MF.Back – Android back button inside the APK: ask "Do you want to quit?" (Yes / No)
+   --------------------------------------------------------------------- */
+MF.Back = (function () {
+  let asking = false;
+  const native = function () { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } };
+  const plugin = function (n) { const C = window.Capacitor; return (C.Plugins && C.Plugins[n]) || C.registerPlugin(n); };
+  async function ask() {
+    if (asking) return; asking = true;
+    let yes = false;
+    try { yes = await MF.UI.confirm({ title: "Quit Motor Fuel?", message: "Do you want to quit?", okLabel: "Yes", cancelLabel: "No" }); } finally { asking = false; }
+    if (yes) quit();
+  }
+  function quit() {
+    try { if (native()) { plugin("App").exitApp(); return; } } catch (e) { /* fall through */ }
+    try { window.close(); } catch (e) { /* ignore */ }
+    MF.UI.toast("You can close this app now.", "info", 3000);
+  }
+  function onBack() {
+    const open = Array.prototype.slice.call(document.querySelectorAll("dialog[open]"));
+    if (open.length) {
+      const top = open[open.length - 1];
+      if (top.id === "confirmDialog") { const c = document.getElementById("cdCancel"); if (c) c.click(); }   // back = "No" (or Cancel) in a confirmation
+      else { try { top.close(); } catch (e) { top.removeAttribute("open"); } }
+      return;
+    }
+    ask();                                                                    // stay on the same tab unless the person answers Yes
+  }
+  function init() {
+    if (!native()) return;
+    try { plugin("App").addListener("backButton", onBack); } catch (e) { /* plugin missing: Android default behaviour stays */ }
+  }
+  return { init, onBack, ask };
+})();
+
+/* ---------------------------------------------------------------------
    MF.App – bootstrap
    --------------------------------------------------------------------- */
 MF.App = (function () {
@@ -5547,6 +5583,7 @@ MF.App = (function () {
     MF.Veh.init();
     MF.Drafts.init(); MF.Drafts.restore();
     MF.Safe.init();
+    MF.Back.init();
     MF.App.initDevice();
     MF.App.registerOffline();
 

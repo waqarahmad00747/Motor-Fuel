@@ -31,6 +31,9 @@ The debug APK is fully usable. To also get a release APK signed with your own ke
 * Icon: the 3D icon is made of `assets/icon-only.png` (whole icon), `assets/icon-foreground.png` and `assets/icon-background.png` (Android adaptive icon layers), all 1024×1024. Replace those three files to change it (`preview-icon.png` is only a preview).
 * App id: `appId` in `capacitor.config.json` (changing it makes Android treat it as a different app).
 
+## Back button
+Pressing the phone's Back button asks **"Do you want to quit?"** with **Yes** (quits the app) and **No** (stays exactly where you were). If a pop-up window is open, Back closes that window first.
+
 ## Notes
 * Your data lives inside the app (internal storage). It is **not** moved over from an older WebIntoApp APK – make a backup there and use *Restore from backup file* here.
 * This builder was written without being able to run a real GitHub build, so if the first run shows a red cross, open the failed step and send me its last lines.

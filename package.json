@@ -1,6 +1,6 @@
 {
   "name": "motor-fuel",
-  "version": "1.9.2",
+  "version": "1.9.3",
   "private": true,
   "description": "Motor Fuel - offline motorcycle fuel and mileage tracker (Android wrapper)",
   "dependencies": {
@@ -8,7 +8,8 @@
     "@capacitor/cli": "^6.1.2",
     "@capacitor/core": "^6.1.2",
     "@capacitor/filesystem": "^6.0.1",
-    "@capacitor/share": "^6.0.2"
+    "@capacitor/share": "^6.0.2",
+    "@capacitor/app": "^6.0.1"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5"
